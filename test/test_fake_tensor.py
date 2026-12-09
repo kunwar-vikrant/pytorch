@@ -2586,6 +2586,23 @@ def forward(self, x_1):
         self.assertEqual(fake_inverse.shape, x.shape)
         self.assertTrue(free_unbacked_symbols(fake_unique.shape[0]))
 
+    @parametrize("shape, dim", [((3,), -1), ((2, 3), -1), ((2, 3), -2)])
+    def test_unique_consecutive_negative_dim(self, shape, dim):
+        shape_env = ShapeEnv(allow_dynamic_output_shape_ops=True)
+        with FakeTensorMode(shape_env=shape_env):
+            x = torch.empty(shape)
+            output, inverse, counts = torch.unique_consecutive(
+                x, dim=dim, return_inverse=True, return_counts=True
+            )
+
+        axis = dim + len(shape)
+        self.assertEqual(output.ndim, len(shape))
+        self.assertEqual(output.shape[:axis], shape[:axis])
+        self.assertEqual(output.shape[axis + 1 :], shape[axis + 1 :])
+        self.assertTrue(free_unbacked_symbols(output.shape[axis]))
+        self.assertEqual(inverse.shape, (shape[axis],))
+        self.assertTrue(statically_known_true(counts.shape[0] == output.shape[axis]))
+
     def test_select_out_of_bounds(self):
         with FakeTensorMode():
             x = torch.randn(3, 4)

@@ -966,6 +966,8 @@ def unique_consecutive(
     return_counts: bool = False,
     dim: int | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    if dim is not None:
+        dim = canonicalize_dim(arg.ndim, dim)
     return _unique(
         fake_mode,
         func,
